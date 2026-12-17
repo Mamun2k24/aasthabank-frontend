@@ -35,11 +35,11 @@ const Home = () => {
       <PopularProduct />
 
       {/* Lazy Sections */}
-      {/* <Suspense fallback={null}>
+      <Suspense fallback={null}>
         <div className="mt-7">
           <OurBrands />
         </div>
-      </Suspense> */}
+      </Suspense>
 
       <Suspense fallback={null}>
         <VideoPromo />
