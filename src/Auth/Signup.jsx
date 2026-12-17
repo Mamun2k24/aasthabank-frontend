@@ -252,7 +252,7 @@ const Signup = () => {
                 <span className="text-2xl font-black tracking-tight text-slate-900">
                   <img
                     src={logo}
-                    alt="Kroykori"
+                    alt="aasthabank"
                     className="h-16 w-auto transition-transform duration-300 group-hover:scale-105"
                   />
                 </span>
@@ -260,7 +260,7 @@ const Signup = () => {
 
               <div className="space-y-3 max-w-sm">
                 <h2 className="text-3xl font-black text-slate-900 tracking-tight leading-tight">
-                  Welcome to <span className="text-orange-600">Kroykori</span>
+                  Welcome to <span className="text-orange-600">aasthabank</span>
                 </h2>
 
                 <p className="text-sm font-medium text-slate-400 leading-relaxed">
@@ -316,7 +316,7 @@ const Signup = () => {
             </div>
           </div>
 
-          {/* Kroykori promotional card */}
+          {/* aasthabank promotional card */}
           <div className="hidden lg:block relative mt-10 overflow-hidden rounded-[28px] bg-gradient-to-br from-slate-950 via-slate-900 to-[#172554] p-7 text-white shadow-xl shadow-slate-300/50">
             <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-orange-500/25 blur-2xl" />
             <div className="absolute -bottom-14 left-10 h-32 w-32 rounded-full bg-amber-400/20 blur-2xl" />
@@ -327,7 +327,7 @@ const Signup = () => {
               <h3 className="mt-4 text-2xl font-black leading-tight">
                 Everything you love,
                 <br />
-                delivered by <span className="text-orange-400">Kroykori.</span>
+                delivered by <span className="text-orange-400">aasthabank.</span>
               </h3>
               <div className="mt-6 grid grid-cols-3 gap-2 text-center">
                 {[
@@ -353,7 +353,7 @@ const Signup = () => {
           <div className="w-full max-w-[420px] mx-auto space-y-6">
             <div className="space-y-1.5 text-center lg:text-left">
               <span className="inline-flex mb-2 rounded-full bg-orange-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-600">
-                Kroykori Account
+                Aasthabank Account
               </span>
               <h3 className="text-3xl font-black tracking-tight text-slate-900">
                 Welcome Back!

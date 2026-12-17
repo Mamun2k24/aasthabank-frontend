@@ -189,10 +189,10 @@ const OrderSummaryPanel = ({
             </div>
           </a>
 
-          <a href="mailto:support@Kroykori.com" className="flex items-center gap-2.5 bg-slate-50 border border-slate-100 p-3 rounded-xl hover:bg-amber-50/30 transition-colors group">
+          <a href="mailto:support@aasthabank.com" className="flex items-center gap-2.5 bg-slate-50 border border-slate-100 p-3 rounded-xl hover:bg-amber-50/30 transition-colors group">
             <Mail className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
             <div>
-              <p className="text-[10px] text-slate-400 font-medium">support@Kroykori.com</p>
+              <p className="text-[10px] text-slate-400 font-medium">support@aasthabank.com</p>
               <p className="text-[11px] font-bold text-slate-700">Send Email</p>
             </div>
           </a>

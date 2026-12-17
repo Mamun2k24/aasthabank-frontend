@@ -231,7 +231,7 @@ export default function GeneralSetting() {
                   value={form.email}
                   onChange={onChange}
                   className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition"
-                  placeholder="support@Kroykori.com"
+                  placeholder="support@aasthabank.com"
                 />
               </div>
             </div>

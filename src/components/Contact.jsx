@@ -104,7 +104,7 @@ const Contact = () => {
                       Email Address
                     </h4>
                     <p className="text-base text-body-color dark:text-dark-6">
-                    kroykori@gmail.com
+                    aasthabank@gmail.com
                     </p>
                   </div>
                 </div>

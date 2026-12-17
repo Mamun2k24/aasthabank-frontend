@@ -11,7 +11,7 @@ const contactInfo = [
   {
     icon: Mail,
     title: "Email Us",
-    value: "support@Kroykori.com",
+    value: "support@aasthabank.com",
     text: "We reply as soon as possible",
   },
   {

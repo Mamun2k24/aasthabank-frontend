@@ -16,8 +16,8 @@ export default function LogoSettings() {
   const [msg, setMsg] = useState("");
 
   const [logoUrl, setLogoUrl] = useState("");
-  const [brandName, setBrandName] = useState("Kroykori");
-  const [newBrandName, setNewBrandName] = useState("Kroykori");
+  const [brandName, setBrandName] = useState("aasthabank");
+  const [newBrandName, setNewBrandName] = useState("aasthabank");
 
   const logoSrc = useMemo(() => {
     if (!logoUrl) return "";
