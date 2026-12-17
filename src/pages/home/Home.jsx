@@ -17,12 +17,12 @@ const Home = () => {
   return (
     <div>
       <Helmet>
-        <title>Kroykori - Online Shopping Bangladesh</title>
+        <title>Aasthabank.com - Online Shopping Bangladesh</title>
         <meta
           name="description"
-          content="Kroykori Online Shopping Bangladesh"
+          content="Aasthabank Online Shopping Bangladesh"
         />
-        <link rel="canonical" href="https://kroykori.com/" />
+        <link rel="canonical" href="https://asthabank.com/" />
       </Helmet>
 
       <HeroSlider />
