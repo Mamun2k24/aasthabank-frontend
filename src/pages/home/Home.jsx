@@ -7,6 +7,7 @@ import AutoScrollingProducts from "../../components/AutoScrollingProducts";
 import FlashSalePurple from "../../components/zozo/FlashSalePurple";
 import PopularProduct from "./sections/popularProducts/PopularProducts";
 import FeaturesBanner from "../../components/ui/FeaturesBanner";
+import FeaturedShops from "../../components/FeaturedShops";
 
 // Lazy Components
 const OurBrands = lazy(() => import("../../components/OurBrands"));
@@ -45,6 +46,14 @@ const Home = () => {
         <VideoPromo />
       </Suspense>
 
+      {/* Seller Shops */}
+
+      <Suspense fallback={null}>
+        <div className="mt-7">
+          <FeaturedShops />
+        </div>
+      </Suspense>
+      
       <Suspense fallback={null}>
         <RecentlyViewed />
       </Suspense>

@@ -36,6 +36,10 @@ const Home = lazy(() => import("../pages/home/Home"));
 const ProductDetails = lazy(
   () => import("../pages/home/sections/ProductDetails/ProductDetails"),
 );
+
+const FeaturedShops = lazy(
+  () => import("../components/FeaturedShops"),
+);
 const Dashboard = lazy(() => import("../layout/DashboardLayout/Dashboard"));
 const Cart = lazy(() => import("../components/Cart"));
 const Product = lazy(() => import("../components/Product"));
