@@ -176,7 +176,7 @@ export default function AllCategories() {
             <div className="flex items-center justify-between rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-amber-50 px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-orange-600">
-                  Explore Kroykori.com
+                  Explore aasthabank.com
                 </p>
 
                 <p className="mt-0.5 text-sm font-bold text-slate-800">

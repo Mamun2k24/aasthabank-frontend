@@ -1,103 +1,152 @@
 import React, { useEffect, useState, useRef } from "react";
 import { toast } from "react-toastify";
-import useGeneralSettings from "../../hooks/useGeneralSettings";
+import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 
-// Note: আপনি চাইলে আপনার প্রজেক্টের আইকন লাইব্রেরি (যেমন Lucide-React) থেকে আইকনগুলো ইমপোর্ট করে নিতে পারেন।
-export default function GeneralSetting() {
-  const { data, isLoading, updateGeneralSettings, uploadLogo, deleteLogo } = useGeneralSettings();
+const LOGOS = [
+  { type: "header", field: "headerLogoUrl", label: "Website Header Logo" },
+  { type: "footer", field: "footerLogoUrl", label: "Website Footer Logo" },
+  { type: "dashboard", field: "dashboardLogoUrl", label: "Dashboard Header Logo" },
+];
+
+const textForm = (data = {}) => ({
+  phone: data.phone || "",
+  email: data.email || "",
+  address: data.address || "",
+  description: data.description || "",
+  openTime: data.openTime || "",
+  facebookUrl: data.facebookUrl || "",
+  instagramUrl: data.instagramUrl || "",
+  whatsappUrl: data.whatsappUrl || "",
+  youtubeUrl: data.youtubeUrl || "",
+});
+
+const ALLOWED_TYPES = [
+  "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif",
+];
+
+function LogoSlot({ type, label, url, busy, actionPending, onUpload, onDelete }) {
   const fileInputRef = useRef(null);
+  const { src: preview, onError: onPreviewError } = useLogoSource(url);
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-medium text-slate-700">{label}</label>
+      <div className="border border-dashed border-slate-200 rounded-xl p-3 flex flex-wrap gap-3 items-center bg-slate-50/50">
+        <div className={`w-28 h-14 flex items-center justify-center rounded-lg p-2 ${type === "footer" ? "bg-[#0B1341]" : "bg-white"}`}>
+          {preview ? (
+            <img src={preview} onError={onPreviewError} alt={label} className="max-h-full max-w-full object-contain" />
+          ) : (
+            <span className="text-slate-400 text-[11px] text-center">{url ? "Preview unavailable" : "No logo uploaded"}</span>
+          )}
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={ALLOWED_TYPES.join(",")}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) onUpload(type, file);
+          }}
+          className="hidden"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+            className="px-3 py-1.5 bg-white border border-slate-200 text-indigo-600 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+          >
+            {actionPending ? "Please wait..." : url ? "Replace Logo" : "Upload Logo"}
+          </button>
+          {url && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onDelete(type)}
+              className="px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 rounded-lg text-sm font-medium hover:bg-rose-100 disabled:opacity-50"
+            >
+              Delete
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  const [form, setForm] = useState({
-    phone: "",
-    email: "",
-    address: "",
-    description: "",
-    openTime: "",
-    facebookUrl: "",
-    instagramUrl: "",
-    whatsappUrl: "",
-    youtubeUrl: "",
-  });
+export default function GeneralSetting() {
+  const {
+    data, isLoading, isError, refetch, updateGeneralSettings, uploadLogo, deleteLogo,
+  } = useGeneralSettings();
 
-  const [logoPreview, setLogoPreview] = useState("");
+  const [form, setForm] = useState(() => textForm());
+  const dirty = useRef(false);
+  const busy = updateGeneralSettings.isPending ||
+    uploadLogo.isPending || deleteLogo.isPending;
 
   useEffect(() => {
-    if (data) {
-      setForm({
-        phone: data.phone || "",
-        email: data.email || "",
-        address: data.address || "",
-        description: data.description || "",
-        openTime: data.openTime || "",
-        facebookUrl: data.facebookUrl || "",
-        instagramUrl: data.instagramUrl || "",
-        whatsappUrl: data.whatsappUrl || "",
-        youtubeUrl: data.youtubeUrl || "",
-      });
-      setLogoPreview(data.logoUrl || "");
-    }
+    // Refetching a logo should not clear unsaved contact/social edits.
+    if (data && !dirty.current) setForm(textForm(data));
   }, [data]);
 
   const onChange = (e) => {
+    dirty.current = true;
     const { name, value } = e.target;
     setForm((p) => ({ ...p, [name]: value }));
   };
 
-  // লোগো হ্যান্ডলিং
-  const handleLogoUploadClick = () => {
-    fileInputRef.current?.click();
+  const onLogoUpload = (type, file) => {
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error("Please select JPG, PNG, WebP, GIF or AVIF.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Logo must be 5 MB or smaller.");
+      return;
+    }
+    uploadLogo.mutate({ type, file }, {
+      onSuccess: () => toast.success("Logo uploaded successfully"),
+      onError: (err) => toast.error(err?.response?.data?.message || err.message || "Logo upload failed"),
+    });
   };
 
-  const onLogoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // ক্লায়েন্ট সাইড প্রিভিউ
-    setLogoPreview(URL.createObjectURL(file));
-
-    // আপনার hook-এ যদি আলাদা mutation থাকে তা কল করার জন্য
-    if (uploadLogo?.mutate) {
-      const formData = new FormData();
-      formData.append("logo", file);
-      
-      uploadLogo.mutate(formData, {
-        onSuccess: (res) => {
-          toast.success("Logo uploaded successfully");
-        },
-        onError: (err) => {
-          toast.error(err?.response?.data?.message || "Logo upload failed");
-        }
-      });
-    }
-  };
-
-  const handleLogoDelete = () => {
-    if (deleteLogo?.mutate) {
-      deleteLogo.mutate(null, {
-        onSuccess: () => {
-          setLogoPreview("");
-          toast.success("Logo removed");
-        },
-        onError: (err) => {
-          toast.error(err?.response?.data?.message || "Failed to remove logo");
-        }
-      });
-    } else {
-      setLogoPreview("");
-    }
+  const onLogoDelete = (type) => {
+    if (!window.confirm("Remove this logo?")) return;
+    deleteLogo.mutate(type, {
+      onSuccess: () => toast.success("Logo removed"),
+      onError: (err) => toast.error(err?.response?.data?.message || err.message || "Failed to remove logo"),
+    });
   };
 
   const onSubmit = (e) => {
     e.preventDefault();
+    if (busy) return;
     updateGeneralSettings.mutate(form, {
       onSuccess: (res) => {
+        dirty.current = false;
+        setForm(textForm(res?.data || form));
         toast.success(res?.message || "Settings updated successfully");
       },
-      onError: (err) => {
-        toast.error(err?.response?.data?.message || "Update failed");
-      },
+      onError: (err) => toast.error(err?.response?.data?.message || "Update failed"),
     });
   };
+
+  const resetForm = () => {
+    dirty.current = false;
+    setForm(textForm(data));
+    toast.info("Reset done");
+  };
+
+  if (isError && !data) {
+    return (
+      <div className="p-6 bg-white rounded-2xl border border-slate-100 space-y-3">
+        <p className="text-sm text-rose-600">Unable to load general settings.</p>
+        <button type="button" onClick={() => refetch()} className="text-indigo-600 font-medium">
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -144,49 +193,27 @@ export default function GeneralSetting() {
               </span>
               <div>
                 <h3 className="font-bold text-slate-800">Branding</h3>
-                <p className="text-xs text-slate-400">Upload your logo and set brand name.</p>
+                <p className="text-xs text-slate-400">Manage the three logo placements independently.</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">Logo</label>
-              <div className="border border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center bg-slate-50/50 min-h-[160px]">
-                {logoPreview ? (
-                  <img src={logoPreview} alt="logo.png" className="max-h-20 object-contain mb-2" />
-                ) : (
-                  <div className="text-slate-300 text-xs font-medium mb-2">No Logo Uploaded</div>
-                )}
-                
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  onChange={onLogoChange} 
-                  accept="image/*" 
-                  className="hidden" 
+            <div className="space-y-4">
+              {LOGOS.map(({ type, field, label }) => (
+                <LogoSlot
+                  key={type}
+                  type={type}
+                  label={label}
+                  url={data?.[field] || (type === "header" ? data?.logoUrl : "")}
+                  busy={busy}
+                  actionPending={
+                    (uploadLogo.isPending && uploadLogo.variables?.type === type) ||
+                    (deleteLogo.isPending && deleteLogo.variables === type)
+                  }
+                  onUpload={onLogoUpload}
+                  onDelete={onLogoDelete}
                 />
-
-                <div className="flex gap-3 mt-2">
-                  <button
-                    type="button"
-                    onClick={handleLogoUploadClick}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-indigo-600 rounded-lg text-sm font-medium hover:bg-slate-50 transition"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    Upload Logo
-                  </button>
-                  {logoPreview && (
-                    <button
-                      type="button"
-                      onClick={handleLogoDelete}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 rounded-lg text-sm font-medium hover:bg-rose-100 transition"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                      Delete Logo
-                    </button>
-                  )}
-                </div>
-                <p className="text-[11px] text-slate-400 mt-3">Recommended: PNG, JPG, SVG (max 5MB)</p>
-              </div>
+              ))}
+              <p className="text-[11px] text-slate-400">JPG, PNG, WebP, GIF, AVIF (max 5 MB). Logo changes save immediately.</p>
             </div>
           </div>
 
@@ -213,6 +240,7 @@ export default function GeneralSetting() {
                   name="phone"
                   value={form.phone}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition"
                   placeholder="017xxxxxxxx"
                 />
@@ -230,6 +258,7 @@ export default function GeneralSetting() {
                   name="email"
                   value={form.email}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition"
                   placeholder="support@aasthabank.com"
                 />
@@ -247,6 +276,7 @@ export default function GeneralSetting() {
                   name="openTime"
                   value={form.openTime}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition"
                   placeholder="Sat - Thu : 9 AM - 10 PM"
                 />
@@ -270,6 +300,7 @@ export default function GeneralSetting() {
             name="address"
             value={form.address}
             onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
             rows={3}
             className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition resize-none"
             placeholder="Dhaka, Bangladesh"
@@ -291,6 +322,7 @@ export default function GeneralSetting() {
             name="description"
             value={form.description}
             onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
             rows={3}
             className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none text-slate-700 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition resize-none"
             placeholder="Tell something about your website..."
@@ -321,6 +353,7 @@ export default function GeneralSetting() {
                   name="facebookUrl"
                   value={form.facebookUrl}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full bg-transparent outline-none text-slate-700 text-sm py-1"
                   placeholder="https://facebook.com/yourbrand"
                 />
@@ -338,6 +371,7 @@ export default function GeneralSetting() {
                   name="instagramUrl"
                   value={form.instagramUrl}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full bg-transparent outline-none text-slate-700 text-sm py-1"
                   placeholder="https://instagram.com/yourbrand"
                 />
@@ -355,6 +389,7 @@ export default function GeneralSetting() {
                   name="whatsappUrl"
                   value={form.whatsappUrl}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full bg-transparent outline-none text-slate-700 text-sm py-1"
                   placeholder="https://wa.me/8801xxxxxxxxx"
                 />
@@ -372,6 +407,7 @@ export default function GeneralSetting() {
                   name="youtubeUrl"
                   value={form.youtubeUrl}
                   onChange={onChange}
+                  disabled={updateGeneralSettings.isPending}
                   className="w-full bg-transparent outline-none text-slate-700 text-sm py-1"
                   placeholder="https://youtube.com/@yourbrand"
                 />
@@ -384,7 +420,7 @@ export default function GeneralSetting() {
         <div className="flex items-center gap-3 pt-2">
           <button
             type="submit"
-            disabled={updateGeneralSettings.isPending}
+            disabled={busy}
             className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 disabled:opacity-60 shadow-sm shadow-indigo-600/10 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
@@ -393,21 +429,8 @@ export default function GeneralSetting() {
 
           <button
             type="button"
-            onClick={() => {
-              setForm({
-                phone: data?.phone || "",
-                email: data?.email || "",
-                address: data?.address || "",
-                description: data?.description || "",
-                openTime: data?.openTime || "",
-                facebookUrl: data?.facebookUrl || "",
-                instagramUrl: data?.instagramUrl || "",
-                whatsappUrl: data?.whatsappUrl || "",
-                youtubeUrl: data?.youtubeUrl || "",
-              });
-              setLogoPreview(data?.logoUrl || "");
-              toast.info("Reset done");
-            }}
+            onClick={resetForm}
+            disabled={busy}
             className="flex items-center gap-2 px-6 py-2.5 border border-slate-200 text-slate-700 rounded-xl font-bold text-sm bg-white hover:bg-slate-50 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.212 9H18"/></svg>

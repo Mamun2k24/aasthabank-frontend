@@ -7,14 +7,14 @@ export function printBrandedInvoice(invoice, options = {}) {
   }
 
   const brand = {
-    name: "Kroykori.com",
+    name: "aasthabank.com",
     slogan: "Trusted products, great deals and easy shopping",
     address: "Badda Link Road, Dhaka Bangladesh",
     phone: "+8801714457750",
     email: "Kroykori.shopping@gmail.com",
 
     // তোমার আসল domain হলে এখানে পরিবর্তন করবে
-    website: "https://Kroykori.com",
+    website: "https://aasthabank.com",
 
     openingHours: "Sat–Thu, 9:00 AM – 10:00 PM",
 
@@ -417,7 +417,7 @@ const getCustomer = () => {
           content="width=device-width, initial-scale=1.0"
         />
 
-        <title>${escapeHtml(invoiceCode)} | Kroykori.com</title>
+        <title>${escapeHtml(invoiceCode)} | aasthabank.com</title>
 
         <style>
           :root {
@@ -1104,7 +1104,7 @@ const getCustomer = () => {
 
                 <p>
                   This invoice was generated electronically
-                  by Kroykori.com.
+                  by aasthabank.com.
                 </p>
               </div>
 
@@ -1177,7 +1177,7 @@ const getCustomer = () => {
             <div class="terms">
               <strong>Terms & Conditions:</strong>
               Products can be returned or replaced according to
-              Kroykori.com's return policy. Please keep this invoice
+             aasthabank.com 's return policy. Please keep this invoice
               for return, replacement, warranty and support.
             </div>
 
@@ -1194,7 +1194,7 @@ const getCustomer = () => {
             <footer class="footer">
               <div>
                 <p class="thank-you">
-                  Thank you for shopping with Kroykori.com!
+                  Thank you for shopping with aasthabank.com!
                 </p>
 
                 <p class="footer-text">

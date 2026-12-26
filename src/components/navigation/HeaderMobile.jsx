@@ -1,6 +1,7 @@
 // components/Header/HeaderMobile.jsx
 import React, { useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 import {
   FiSearch,
   FiMenu,
@@ -25,6 +26,10 @@ function HeaderMobile({
   productSearch,
   searchResults,
 }) {
+  const { data: generalSettings } = useGeneralSettings();
+  const { src: logoSrc, onError: onLogoError } = useLogoSource(
+    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, logo
+  );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
 
@@ -109,7 +114,8 @@ function HeaderMobile({
           >
             <img
               className="h-14 w-full object-contain"
-              src={logo}
+              src={logoSrc}
+              onError={onLogoError}
               alt="Logo"
               loading="eager"
             />

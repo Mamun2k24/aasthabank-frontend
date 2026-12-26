@@ -14,10 +14,11 @@ import {
 import { HiOutlineMenuAlt2 as MenuIcon } from "react-icons/hi";
 import { RiCustomerService2Line } from "react-icons/ri";
 import { ShoppingCart, Grid } from "lucide-react";
-import settingsApi, {
+import {
   fetchPublicSettings,
   fetchPublicHeaderSettings,
 } from "../../hooks/settingsApi.jsx";
+import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 
 const HeaderDesktop = ({
   logo,
@@ -34,7 +35,10 @@ const HeaderDesktop = ({
   const catRef = useRef(null);
 
   const [open, setOpen] = useState(false);
-  const [siteLogo, setSiteLogo] = useState("");
+  const { data: generalSettings } = useGeneralSettings();
+  const { src: logoSrc, onError: onLogoError } = useLogoSource(
+    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, logo
+  );
   const [siteBrand, setSiteBrand] = useState("Kroykori");
   const [headerConfig, setHeaderConfig] = useState(null);
   const [catOpen, setCatOpen] = useState(false);
@@ -42,7 +46,7 @@ const HeaderDesktop = ({
   // মাউস কোন ক্যাটাগরির উপর আছে তা ট্র্যাক করার স্টেট (সাব-ক্যাটাগরি দেখানোর জন্য)
   const [activeHoverCat, setActiveHoverCat] = useState(null);
 
-  /* ========== 1) Logo + Brand name load ========== */
+  /* ========== 1) Brand name load ========== */
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -50,7 +54,6 @@ const HeaderDesktop = ({
         const res = await fetchPublicSettings();
         const data = res?.data || {};
         if (!alive) return;
-        setSiteLogo(data.logoUrl || "");
         setSiteBrand(data.brandName || "Kroykori");
       } catch {}
     })();
@@ -117,8 +120,8 @@ const HeaderDesktop = ({
           
           {/* LEFT: Brand Logo */}
           <Link to="/" className="flex items-center shrink-0">
-            {logo ? (
-              <img className="h-16 w-auto object-contain" src={logo} alt={siteBrand} />
+            {logoSrc ? (
+              <img className="h-10 w-auto object-contain max-w-[135px]" src={logoSrc} onError={onLogoError} alt={siteBrand} />
             ) : (
               <span className="text-xl font-black text-slate-800 tracking-tight">{siteBrand}</span>
             )}

@@ -181,7 +181,7 @@ export default function MyInvoices() {
         name: "Kroykori",
         phone: "01714457750",
         email: "Kroykori.shopping@gmail.com",
-        website: "www.Kroykori.com.bd",
+        website: "www.aasthabank.com",
         logo: "/logo.png",
         color: "#ff5a1f",
       },

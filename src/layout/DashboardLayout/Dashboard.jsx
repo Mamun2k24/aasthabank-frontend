@@ -43,7 +43,9 @@ import useLogout from "../../hooks/useLogout";
 import { useUser } from "../../hooks/userContext";
 import NotificationBell from "../../components/NotificationBell";
 import logo from "../../assets/images/logo.png";
-import useGeneralSettings from "../../hooks/useGeneralSettings";
+import useGeneralSettings, {
+  useLogoSource,
+} from "../../hooks/useGeneralSettings";
 
 const navBase =
   "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200";
@@ -75,7 +77,8 @@ export default function Dashboard() {
 
   const displayName = user?.name || user?.username || user?.fullName || "User";
   const siteBrand = settings?.brandName || "Kroykori";
-  const resolvedLogo = settings?.logoUrl || logo;
+  const { src: resolvedLogo, onError: onLogoError } =
+  useLogoSource(settings?.dashboardLogoUrl, logo);
 
   const avatarSrc =
     user?.profileImage && user.profileImage !== "default-profile.png"
@@ -548,15 +551,13 @@ export default function Dashboard() {
             </button>
 
             <Link to="/" className="flex items-center gap-2">
-              <img
-                src={resolvedLogo}
-                alt={`${siteBrand} logo`}
-                className="h-10 w-auto object-contain max-w-[135px]"
-                onError={(e) => {
-                  e.currentTarget.src = logo;
-                }}
-              />
-            </Link>
+  <img
+    src={resolvedLogo}
+    alt={`${siteBrand} logo`}
+    className="h-10 w-auto object-contain max-w-[135px]"
+    onError={onLogoError}
+  />
+</Link>
           </div>
 
           <div className="hidden lg:flex items-center px-4 py-2 rounded-xl border bg-slate-50 text-sm text-slate-700">

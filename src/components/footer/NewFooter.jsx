@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
-import useGeneralSettings from "../../hooks/useGeneralSettings"; // 🌟 আপনার নতুন হুকটি ইমপোর্ট করা হলো
+import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 import bkash from "../../assets/bkash.jfif";
 import nagod from "../../assets/nagod.jfif";
 import cod from "../../assets/cod.jfif";
@@ -47,8 +47,10 @@ export default function NewFooter() {
   const waNumberOnly = String(settings?.whatsappUrl || "8801635129195").replace(/[^\d]/g, "");
   const whatsappLink = waNumberOnly ? `https://wa.me/${waNumberOnly}` : "#";
 
-  // 🌟 ডাইনামিক লোগো পাথ (Dashboard থেকে আসা ImgBB লিংক অথবা লোকাল ফলব্যাক লোগো)
-  const logoSrc = settings?.logoUrl || logo;
+  // Footer uses its own uploaded logo; use the existing bundled logo as fallback.
+  const { src: logoSrc, onError: onLogoError } = useLogoSource(
+    settings?.footerLogoUrl, logo
+  );
 
   const CONTACT = {
     company,
@@ -87,8 +89,8 @@ export default function NewFooter() {
                 <img
                   src={logoSrc}
                   alt={`${CONTACT.company} logo`}
-                  className="h-11 w-full object-contain object-left rounded"
-                  onError={(e) => (e.currentTarget.src = logo)}
+                  className="h-10 w-auto object-contain object-left rounded"
+                  onError={onLogoError}
                 />
               ) : (
                 <span className="text-2xl font-black text-white">{CONTACT.company}</span>
