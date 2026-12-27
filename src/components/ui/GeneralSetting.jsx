@@ -6,6 +6,7 @@ const LOGOS = [
   { type: "header", field: "headerLogoUrl", label: "Website Header Logo" },
   { type: "footer", field: "footerLogoUrl", label: "Website Footer Logo" },
   { type: "dashboard", field: "dashboardLogoUrl", label: "Dashboard Header Logo" },
+  { type: "favicon", field: "faviconUrl", label: "Website Favicon" },
 ];
 
 const textForm = (data = {}) => ({
@@ -41,7 +42,7 @@ function LogoSlot({ type, label, url, busy, actionPending, onUpload, onDelete })
         <input
           ref={fileInputRef}
           type="file"
-          accept={ALLOWED_TYPES.join(",")}
+          accept={type === "favicon" ? "image/png" : ALLOWED_TYPES.join(",")}
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";
@@ -56,7 +57,7 @@ function LogoSlot({ type, label, url, busy, actionPending, onUpload, onDelete })
             onClick={() => fileInputRef.current?.click()}
             className="px-3 py-1.5 bg-white border border-slate-200 text-indigo-600 rounded-lg text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
           >
-            {actionPending ? "Please wait..." : url ? "Replace Logo" : "Upload Logo"}
+            {actionPending ? "Please wait..." : url ? (type === "favicon" ? "Replace Favicon" : "Replace Logo") : (type === "favicon" ? "Upload Favicon" : "Upload Logo")}
           </button>
           {url && (
             <button
@@ -70,6 +71,9 @@ function LogoSlot({ type, label, url, busy, actionPending, onUpload, onDelete })
           )}
         </div>
       </div>
+      {type === "favicon" && (
+        <p className="text-[11px] text-slate-400">Recommended: square PNG, 32×32 or 48×48 px.</p>
+      )}
     </div>
   );
 }
@@ -96,6 +100,10 @@ export default function GeneralSetting() {
   };
 
   const onLogoUpload = (type, file) => {
+    if (type === "favicon" && file.type !== "image/png") {
+      toast.error("Please select a PNG favicon.");
+      return;
+    }
     if (!ALLOWED_TYPES.includes(file.type)) {
       toast.error("Please select JPG, PNG, WebP, GIF or AVIF.");
       return;
@@ -105,15 +113,15 @@ export default function GeneralSetting() {
       return;
     }
     uploadLogo.mutate({ type, file }, {
-      onSuccess: () => toast.success("Logo uploaded successfully"),
+      onSuccess: () => toast.success(type === "favicon" ? "Favicon uploaded successfully" : "Logo uploaded successfully"),
       onError: (err) => toast.error(err?.response?.data?.message || err.message || "Logo upload failed"),
     });
   };
 
   const onLogoDelete = (type) => {
-    if (!window.confirm("Remove this logo?")) return;
+    if (!window.confirm(type === "favicon" ? "Remove the website favicon?" : "Remove this logo?")) return;
     deleteLogo.mutate(type, {
-      onSuccess: () => toast.success("Logo removed"),
+      onSuccess: () => toast.success(type === "favicon" ? "Favicon removed" : "Logo removed"),
       onError: (err) => toast.error(err?.response?.data?.message || err.message || "Failed to remove logo"),
     });
   };
@@ -193,7 +201,7 @@ export default function GeneralSetting() {
               </span>
               <div>
                 <h3 className="font-bold text-slate-800">Branding</h3>
-                <p className="text-xs text-slate-400">Manage the three logo placements independently.</p>
+                <p className="text-xs text-slate-400">Manage the website logos and favicon independently.</p>
               </div>
             </div>
 
@@ -213,7 +221,7 @@ export default function GeneralSetting() {
                   onDelete={onLogoDelete}
                 />
               ))}
-              <p className="text-[11px] text-slate-400">JPG, PNG, WebP, GIF, AVIF (max 5 MB). Logo changes save immediately.</p>
+              <p className="text-[11px] text-slate-400">Logos: JPG, PNG, WebP, GIF, AVIF. Favicon: PNG only. Max 5 MB. Changes save immediately.</p>
             </div>
           </div>
 

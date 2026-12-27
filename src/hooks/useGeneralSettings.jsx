@@ -5,7 +5,7 @@ import axios from "axios";
 const API = String(import.meta.env.VITE_APP_SERVER_URL || "http://localhost:5000")
   .replace(/\/+$/, "");
 const QUERY_KEY = ["general-settings"];
-const TYPES = new Set(["header", "footer", "dashboard"]);
+const TYPES = new Set(["header", "footer", "dashboard", "favicon"]);
 
 const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token") || ""}`,

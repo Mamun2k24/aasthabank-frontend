@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import CategoryModal from "./CategoryModal";
 import SubcategoryModal from "./SubcategoryModal";
 import {
@@ -17,7 +18,82 @@ import {
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const AdminSubcategories = () => {
+// Local input state keeps typing in one card independent of the other cards.
+function HomepageControls({ category, onSave }) {
+  const enabled = category.showOnHomepage === true;
+  const [savingHomepage, setSavingHomepage] = useState(false);
+  const [order, setOrder] = useState(String(category.homepageOrder ?? 0));
+  const [limit, setLimit] = useState(String(category.homepageProductLimit ?? 5));
+
+  const save = async (changes) => {
+    if (savingHomepage) return;
+    setSavingHomepage(true);
+    try {
+      await onSave(category._id, changes);
+    } finally {
+      setSavingHomepage(false);
+    }
+  };
+
+  const saveOptions = () => {
+    const newOrder = Number(order);
+    const newLimit = Number(limit);
+    if (!order.trim() || !Number.isInteger(newOrder) || newOrder < 0 || newOrder > 10000 ||
+        !limit.trim() || !Number.isInteger(newLimit) || newLimit < 1 || newLimit > 30) {
+      toast.error("Order: 0–10000; product limit: 1–30 (whole numbers).");
+      return;
+    }
+    void save({ homepageOrder: newOrder, homepageProductLimit: newLimit });
+  };
+
+  return (
+    <div className="mb-4 rounded-xl border border-gray-100 bg-gray-50/70 p-3 space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-700">Show on Homepage</p>
+          <p className="text-[11px] text-gray-500">Product section only</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={`Show ${category.name} on homepage`}
+          disabled={savingHomepage}
+          onClick={() => save({ showOnHomepage: !enabled })}
+          className={`relative shrink-0 w-10 h-6 rounded-full transition-colors disabled:opacity-50 ${enabled ? "bg-emerald-500" : "bg-slate-300"}`}
+        >
+          <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${enabled ? "translate-x-4" : "translate-x-0"}`} />
+        </button>
+      </div>
+
+      {enabled && (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="text-[11px] font-medium text-slate-600">
+              Display order
+              <input type="number" min="0" max="10000" step="1" value={order}
+                disabled={savingHomepage} onChange={(e) => setOrder(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-indigo-400" />
+            </label>
+            <label className="text-[11px] font-medium text-slate-600">
+              Product limit
+              <input type="number" min="1" max="30" step="1" value={limit}
+                disabled={savingHomepage} onChange={(e) => setLimit(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-indigo-400" />
+            </label>
+          </div>
+          <button type="button" onClick={saveOptions} disabled={savingHomepage}
+            className="w-full rounded-lg bg-indigo-600 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+            {savingHomepage ? "Saving..." : "Save section settings"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+const AdminCategories = () => {
+  const queryClient = useQueryClient();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -45,7 +121,37 @@ const AdminSubcategories = () => {
   const [saving, setSaving] = useState(false);
 
   const API_BASE =
-    import.meta.env.VITE_APP_SERVER_URL || "http://localhost:5000/";
+    String(import.meta.env.VITE_APP_SERVER_URL || "http://localhost:5000/").replace(/\/+$/, "") + "/";
+
+  const refreshHomepage = () =>
+    queryClient.invalidateQueries({ queryKey: ["homepage-category-sections"] });
+
+  const handleSaveHomepage = async (categoryId, changes) => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`${API_BASE}api/categories/${categoryId}/homepage`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify(changes),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Unable to update homepage settings");
+
+      setCategories((current) => current.map((category) =>
+        category._id === categoryId
+          ? { ...category, ...result.category, subcategories: category.subcategories }
+          : category
+      ));
+      void refreshHomepage();
+      toast.success("Homepage settings updated");
+    } catch (error) {
+      toast.error(error.message || "Unable to update homepage settings");
+    }
+  };
 
   const fetchCategories = async () => {
     try {
@@ -193,6 +299,7 @@ const AdminSubcategories = () => {
 
       setCategoryModalOpen(false);
       fetchCategories();
+      void refreshHomepage();
     } catch (error) {
       console.error(error);
       toast.error(error.message || "Failed to save category");
@@ -223,6 +330,7 @@ const AdminSubcategories = () => {
 
       toast.success("Category deleted successfully");
       fetchCategories();
+      void refreshHomepage();
     } catch (error) {
       console.error(error);
       toast.error(error.message || "Failed to delete category");
@@ -316,6 +424,7 @@ const AdminSubcategories = () => {
 
       setSubModalOpen(false);
       fetchCategories();
+      void refreshHomepage();
     } catch (error) {
       console.error(error);
       toast.error(error.message || "Failed to save subcategory");
@@ -342,6 +451,7 @@ const AdminSubcategories = () => {
 
       toast.success("Subcategory deleted successfully");
       fetchCategories();
+      void refreshHomepage();
     } catch (error) {
       console.error(error);
       toast.error(error.message || "Failed to delete subcategory");
@@ -422,6 +532,8 @@ const AdminSubcategories = () => {
               Delete
             </button>
           </div>
+
+          <HomepageControls category={category} onSave={handleSaveHomepage} />
 
           <div
             className="flex items-center justify-between cursor-pointer mb-3"
@@ -699,4 +811,4 @@ const AdminSubcategories = () => {
   );
 };
 
-export default AdminSubcategories;
+export default AdminCategories;

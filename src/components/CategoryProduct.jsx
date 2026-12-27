@@ -62,35 +62,10 @@ export default function CategoryProduct() {
     return [];
   }, [raw]);
 
-  // --- hard category guard (prevents mixed categories if backend returns more)
-  const normRoute = norm(decodeURIComponent(routeName || ""));
-  const slugVariants = new Set([
-    normRoute,
-    normRoute.replace(/\s+/g, "-"),
-    normRoute.replace(/[-_]+/g, " "),
-  ]);
-
-  const inCategory = (p) => {
-    if (!normRoute) return true; // if route is blank, show all from loader
-    const candidates = [
-      p.category,
-      p.categorySlug,
-      p.category_name,
-      p.categoryName,
-      p?.category?.slug,
-      p?.category?.name,
-      typeof p.category === "string" ? p.category : undefined,
-    ].filter(Boolean);
-    return candidates.some((v) => {
-      const n = norm(v);
-      return slugVariants.has(n) || slugVariants.has(n.replace(/\s+/g, "-"));
-    });
-  };
-
-  const productsByCat = useMemo(
-    () => baseProducts.filter(inCategory),
-    [baseProducts, normRoute]
-  );
+  // The category route loader already filters by category ObjectId on the server.
+  // Do not discard products whose categories field is an array of IDs.
+  const normRoute = norm(routeName || "");
+  const productsByCat = baseProducts;
 
   // ----- filters (Size / Price / Sort) -----
   const [openSize, setOpenSize] = useState(false);
@@ -183,7 +158,7 @@ export default function CategoryProduct() {
         {/* Title */}
         <div className="mb-3">
           <h1 className="text-xl sm:text-2xl font-semibold tracking-wide">
-            {decodeURIComponent(routeName || "Category")}
+            {routeName || "Category"}
           </h1>
           <p className="text-sm text-gray-600 mt-1">
             Showing <span className="font-semibold">{filtered.length}</span> items
@@ -360,7 +335,7 @@ export default function CategoryProduct() {
                   <Link to={`/product-details/${product._id}`}>
                     <div className="overflow-hidden w-full relative mx-auto flex justify-center mb-4">
                       <img
-                        src={product?.productImage}
+                        src={Array.isArray(product?.productImage) ? product.productImage[0] : product?.productImage}
                         alt={product?.productName}
                         className="w-full xl:h-[32vh] xl:w-screen h-[20vh] 2xl:h-[30vh] relative z-0 transition-all duration-500 hover:scale-110 ease-in rounded"
                         loading="lazy"

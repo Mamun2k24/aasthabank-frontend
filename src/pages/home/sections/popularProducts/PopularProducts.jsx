@@ -2,9 +2,8 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, LayoutGrid, ArrowRight } from "lucide-react";
 
-import useLoading from "../../../../hooks/useLoading";
 import ProductLoader from "../../../../Spinner/ProductLoader";
 import useFlashSaleStatus from "../../../../hooks/useFlashSaleStatus";
 
@@ -40,35 +39,12 @@ const imageVariants = {
   },
 };
 
-const PopularProduct = () => {
+// Reused by both Popular Products and each configured homepage category.
+export const ProductGridSection = ({
+  title, viewMoreTo, products = [], visibleProducts = products.length,
+  onLoadMore, campaignActive, headerVariant = "default",
+}) => {
   const navigate = useNavigate();
-  const { campaignActive } = useFlashSaleStatus();
-  const [visibleProducts, setVisibleProducts] = useState(20);
-
-  const showMoreProducts = () => setVisibleProducts((prev) => prev + 30);
-
-  const BASE = import.meta.env.VITE_APP_SERVER_URL;
-
-  const {
-    data: productsResponse = [],
-    isLoading: queryLoading,
-    error,
-  } = useQuery({
-    queryKey: ["products"],
-    queryFn: async () => {
-      const response = await fetch(`${BASE}api/products/public?limit=48`);
-      if (!response.ok) throw new Error("Network response was not ok");
-      return response.json();
-    },
-    staleTime: 1000 * 60 * 10,
-    gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
-  });
-
-  const products = Array.isArray(productsResponse)
-    ? productsResponse
-    : productsResponse?.items || [];
-
   const handleOrderNow = (productId) => {
     navigate(`/product-details/${productId}`);
   };
@@ -79,35 +55,44 @@ const PopularProduct = () => {
     navigate(`/product-details/${productId}`);
   };
 
-  if (queryLoading) return <ProductLoader />;
-
-  if (error) {
-    return (
-      <div className="py-10 text-center font-medium text-rose-500">
-        Error loading products: {error.message}
-      </div>
-    );
-  }
-
   return (
     <>
+      {headerVariant === "category" ? (
+        <div className="mx-auto max-w-7xl px-2 md:px-4 font-quicksand">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-orange-100 bg-[#FFF4EB] px-3 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-orange-100 bg-white text-[#F77426] sm:h-12 sm:w-12">
+                <LayoutGrid className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="break-words text-base font-bold tracking-tight text-slate-900 md:text-2xl">{title}</h2>
+                <p className="hidden text-xs font-medium text-slate-600 sm:block">Explore our collection</p>
+              </div>
+            </div>
+            <Link to={viewMoreTo} aria-label={`Shop all ${title}`} className="group flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[#F77426] px-3 text-xs font-bold text-slate-950 transition-colors hover:bg-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 sm:px-5 sm:text-sm">
+              Shop All <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      ) : (
       <div className="bg-white md:pt-6 pt-0 md:pb-2 pb-0 font-quicksand">
         <div className="mx-auto flex max-w-7xl items-center justify-between border-b border-slate-100 px-4 pb-4">
           <div className="relative">
             <h2 className="text-lg md:text-2xl font-bold text-slate-900 tracking-tight">
-              Popular Products
+              {title}
             </h2>
             <div className="absolute -bottom-[10px] left-0 h-1 w-28 rounded-full bg-gradient-to-r from-[#A10D0D] to-[#FFC107]" />
           </div>
 
           <Link
-            to="/all-product"
+            to={viewMoreTo}
             className="flex items-center gap-1 text-xs font-bold text-sky-500 transition hover:text-sky-600 md:text-sm"
           >
             View More <span>»</span>
           </Link>
         </div>
       </div>
+      )}
 
       <section className="mx-auto max-w-7xl px-2 md:pb-6 pb-4 pt-4 md:px-4 font-quicksand">
         <motion.div
@@ -286,10 +271,10 @@ const PopularProduct = () => {
           </AnimatePresence>
         </motion.div>
 
-        {visibleProducts < products.length && (
+        {onLoadMore && visibleProducts < products.length && (
           <div className="mt-12 text-center">
             <button
-              onClick={showMoreProducts}
+              onClick={onLoadMore}
               className="rounded-full bg-gradient-to-r from-[#F77426] to-[#e0631a] px-8 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-orange-100 transition-all hover:-translate-y-0.5 hover:shadow-lg"
             >
               Load More Items
@@ -298,6 +283,56 @@ const PopularProduct = () => {
         )}
       </section>
     </>
+  );
+};
+
+const PopularProduct = () => {
+  const { campaignActive } = useFlashSaleStatus();
+  const [visibleProducts, setVisibleProducts] = useState(20);
+
+  const showMoreProducts = () => setVisibleProducts((prev) => prev + 30);
+
+  const BASE = import.meta.env.VITE_APP_SERVER_URL;
+
+  const {
+    data: productsResponse = [],
+    isLoading: queryLoading,
+    error,
+  } = useQuery({
+    queryKey: ["products"],
+    queryFn: async () => {
+      const response = await fetch(`${BASE}api/products/public?limit=48`);
+      if (!response.ok) throw new Error("Network response was not ok");
+      return response.json();
+    },
+    staleTime: 1000 * 60 * 10,
+    gcTime: 1000 * 60 * 30,
+    refetchOnWindowFocus: false,
+  });
+
+  const products = Array.isArray(productsResponse)
+    ? productsResponse
+    : productsResponse?.items || [];
+
+  if (queryLoading) return <ProductLoader />;
+
+  if (error) {
+    return (
+      <div className="py-10 text-center font-medium text-rose-500">
+        Error loading products: {error.message}
+      </div>
+    );
+  }
+
+  return (
+    <ProductGridSection
+      title="Popular Products"
+      viewMoreTo="/all-product"
+      products={products}
+      visibleProducts={visibleProducts}
+      onLoadMore={showMoreProducts}
+      campaignActive={campaignActive}
+    />
   );
 };
 
