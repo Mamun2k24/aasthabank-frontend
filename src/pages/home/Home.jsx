@@ -26,7 +26,11 @@ const Home = () => {
       <HeroSlider />
 
       {/* Priority Sections — keep all existing sections unchanged */}
-      <ProductCategory />
+      {/* <ProductCategory /> */}
+      {/* Shop By Category - hidden on mobile */}
+<div className="hidden md:block">
+  <ProductCategory />
+</div>
       {/* <FeaturesBanner /> */}
       {/* <AutoScrollingProducts /> */}
       <FlashSalePurple />
@@ -41,9 +45,9 @@ const Home = () => {
         </div>
       </Suspense>
 
-      <Suspense fallback={null}>
+      {/* <Suspense fallback={null}>
         <VideoPromo />
-      </Suspense>
+      </Suspense> */}
 
       <Suspense fallback={null}>
         <div className="mt-7">

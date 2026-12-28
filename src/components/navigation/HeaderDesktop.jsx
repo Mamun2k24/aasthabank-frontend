@@ -21,7 +21,6 @@ import {
 import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 
 const HeaderDesktop = ({
-  logo,
   searchTerm,
   setSearchTerm,
   productSearch,
@@ -37,9 +36,9 @@ const HeaderDesktop = ({
   const [open, setOpen] = useState(false);
   const { data: generalSettings } = useGeneralSettings();
   const { src: logoSrc, onError: onLogoError } = useLogoSource(
-    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, logo
+    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, ""
   );
-  const [siteBrand, setSiteBrand] = useState("Kroykori");
+  const [siteBrand, setSiteBrand] = useState("Aastha Bank");
   const [headerConfig, setHeaderConfig] = useState(null);
   const [catOpen, setCatOpen] = useState(false);
   
@@ -54,7 +53,7 @@ const HeaderDesktop = ({
         const res = await fetchPublicSettings();
         const data = res?.data || {};
         if (!alive) return;
-        setSiteBrand(data.brandName || "Kroykori");
+        setSiteBrand(data.brandName || "Aastha Bank");
       } catch {}
     })();
     return () => (alive = false);
@@ -119,11 +118,11 @@ const HeaderDesktop = ({
         <div className="mx-auto w-full max-w-[1400px] px-6 h-[72px] flex items-center justify-between gap-8">
           
           {/* LEFT: Brand Logo */}
-          <Link to="/" className="flex items-center shrink-0">
+          <Link to="/" aria-label="Home" className="flex items-center shrink-0 w-[135px]">
             {logoSrc ? (
               <img className="h-10 w-auto object-contain max-w-[135px]" src={logoSrc} onError={onLogoError} alt={siteBrand} />
             ) : (
-              <span className="text-xl font-black text-slate-800 tracking-tight">{siteBrand}</span>
+              <div className="h-10 w-full" aria-hidden="true" />
             )}
           </Link>
 

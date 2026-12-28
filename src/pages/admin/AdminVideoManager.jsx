@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { 
   Video, 
   Plus, 
@@ -23,28 +24,42 @@ async function api(path, opts = {}) {
   return data;
 }
 
-function getYouTubeThumbnail(url) {
-  if (!url) return "";
-  const m1 = url.match(/v=([^&]+)/);
-  const m2 = url.match(/youtu\.be\/([^?]+)/);
-  const id = m1?.[1] || m2?.[1] || "";
-  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : "";
+function getYouTubeId(raw) {
+  try {
+    const url = new URL(String(raw || "").trim());
+    if (!["http:", "https:"].includes(url.protocol)) return "";
+    const parts = url.pathname.split("/").filter(Boolean);
+    const host = url.hostname.toLowerCase();
+    let id = "";
+    if (host === "youtu.be") id = parts[0];
+    else if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(host)) {
+      id = parts[0] === "watch" ? url.searchParams.get("v") : ["shorts", "embed", "live"].includes(parts[0]) ? parts[1] : "";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? id : "";
+  } catch { return ""; }
 }
 
+function getYouTubeThumbnail(url) {
+  const id = getYouTubeId(url);
+  return id ? `https://img.youtube.com/vi/${id}/mqdefault.jpg` : "";
+}
 function getYouTubeEmbed(url) {
-  if (!url) return "";
-  const m1 = url.match(/v=([^&]+)/);
-  const m2 = url.match(/youtu\.be\/([^?]+)/);
-  const id = m1?.[1] || m2?.[1] || "";
+  const id = getYouTubeId(url);
   return id ? `https://www.youtube.com/embed/${id}` : "";
 }
 
 export default function AdminVideoManager() {
+  const queryClient = useQueryClient();
+  const refreshPublic = () => {
+    queryClient.invalidateQueries({ queryKey: ["publicActiveVideos"] });
+    queryClient.invalidateQueries({ queryKey: ["hero-tv-videos"] });
+  };
+  const [tvUpdating, setTvUpdating] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [form, setForm] = useState({ title: "", description: "", youtubeUrl: "" });
+  const [form, setForm] = useState({ title: "", description: "", youtubeUrl: "", showOnHeroTV: false });
   const [saving, setSaving] = useState(false);
   
   // 🌟 এডিট মোড ট্র্যাকিং স্টেট
@@ -86,6 +101,7 @@ export default function AdminVideoManager() {
     e.preventDefault();
     if (!form.title.trim() || !form.youtubeUrl.trim()) return show("err", "Title and YouTube URL required");
     
+    if (!getYouTubeId(form.youtubeUrl)) return show("err", "Enter a valid YouTube video URL");
     setSaving(true);
     try {
       if (editingId) {
@@ -108,7 +124,8 @@ export default function AdminVideoManager() {
         setItems((prev) => [created, ...prev]);
         show("ok", "Video added successfully");
       }
-      setForm({ title: "", description: "", youtubeUrl: "" });
+      refreshPublic();
+      setForm({ title: "", description: "", youtubeUrl: "", showOnHeroTV: false });
     } catch (e) {
       show("err", e.message);
     } finally {
@@ -123,6 +140,7 @@ export default function AdminVideoManager() {
       title: v.title || "",
       description: v.description || "",
       youtubeUrl: v.youtubeUrl || "",
+      showOnHeroTV: v.showOnHeroTV === true,
     });
     // ফর্ম এরিয়াতে স্ক্রল করার জন্য (মাইনর চমৎকার UX)
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -131,7 +149,7 @@ export default function AdminVideoManager() {
   // 🌟 এডিট মোড ক্যানসেল করার লজিক
   const handleCancelEdit = () => {
     setEditingId(null);
-    setForm({ title: "", description: "", youtubeUrl: "" });
+    setForm({ title: "", description: "", youtubeUrl: "", showOnHeroTV: false });
   };
 
   const toggle = async (v) => {
@@ -142,10 +160,29 @@ export default function AdminVideoManager() {
         body: JSON.stringify({ isActive: !(v.isActive ?? true) }),
       });
       setItems((prev) => prev.map((x) => (x._id === v._id ? updated : x)));
+      refreshPublic();
       show("ok", updated.isActive ? "Video Activated" : "Video Hidden");
     } catch (e) {
       show("err", e.message);
     }
+  };
+
+  const toggleHeroTV = async (v) => {
+    if (tvUpdating) return;
+    if (!v.showOnHeroTV && !getYouTubeId(v.youtubeUrl)) return show("err", "Invalid YouTube video URL");
+    setTvUpdating(v._id);
+    try {
+      const updated = await api(`/api/videos/admin/${v._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showOnHeroTV: !v.showOnHeroTV }),
+      });
+      setItems((prev) => prev.map((x) => x._id === v._id ? updated : x));
+      if (editingId === v._id) setForm((prev) => ({ ...prev, showOnHeroTV: updated.showOnHeroTV === true }));
+      refreshPublic();
+      show("ok", updated.showOnHeroTV ? "Added to Hero TV" : "Removed from Hero TV");
+    } catch (e) { show("err", e.message); }
+    finally { setTvUpdating(null); }
   };
 
   const remove = async (v) => {
@@ -154,6 +191,7 @@ export default function AdminVideoManager() {
       await api(`/api/videos/admin/${v._id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x._id !== v._id));
       if (editingId === v._id) handleCancelEdit(); // এডিট করা অবস্থায় ডিলিট করলে ফর্ম রিসেট হবে
+      refreshPublic();
       show("ok", "Video deleted");
     } catch (e) {
       show("err", e.message);
@@ -222,6 +260,14 @@ export default function AdminVideoManager() {
               />
             </div>
 
+            <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 cursor-pointer">
+              <input type="checkbox" checked={form.showOnHeroTV}
+                onChange={(e) => setForm((s) => ({ ...s, showOnHeroTV: e.target.checked }))} className="mt-1 accent-indigo-600" />
+              <span>
+                <span className="block text-sm font-bold text-slate-800">Show on Hero TV</span>
+                <span className="block text-xs text-slate-500">Newest active selected video plays on the homepage TV.</span>
+              </span>
+            </label>
             <div className="flex items-center gap-3 pt-1">
               <button
                 type="submit"
@@ -385,6 +431,12 @@ export default function AdminVideoManager() {
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Inactive
                           </div>
                         )}
+                        <button type="button" disabled={tvUpdating !== null}
+                          onClick={() => toggleHeroTV(v)}
+                          aria-pressed={v.showOnHeroTV === true}
+                          className={`block mt-2 px-2 py-1 rounded-lg border text-[10px] font-bold ${v.showOnHeroTV ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-white text-slate-500 border-slate-200"} disabled:opacity-50`}>
+                          {v.showOnHeroTV ? "Hero TV: ON" : "Hero TV: OFF"}
+                        </button>
                       </td>
 
                       {/* Actions Group Icons */}

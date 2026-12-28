@@ -15,7 +15,6 @@ import {
 } from "react-icons/fi";
 
 function HeaderMobile({
-  logo,
   cart,
   user,
   categories = [],
@@ -28,7 +27,7 @@ function HeaderMobile({
 }) {
   const { data: generalSettings } = useGeneralSettings();
   const { src: logoSrc, onError: onLogoError } = useLogoSource(
-    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, logo
+    generalSettings?.headerLogoUrl || generalSettings?.logoUrl, ""
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState(null);
@@ -112,13 +111,17 @@ function HeaderMobile({
             aria-label="Go to home"
             className="flex items-center justify-center w-[140px] sm:w-[160px] -ml-1"
           >
-            <img
-              className="h-14 w-full object-contain"
-              src={logoSrc}
-              onError={onLogoError}
-              alt="Logo"
-              loading="eager"
-            />
+            {logoSrc ? (
+              <img
+                className="h-14 w-full object-contain"
+                src={logoSrc}
+                onError={onLogoError}
+                alt="Aastha Bank"
+                loading="eager"
+              />
+            ) : (
+              <div className="h-14 w-full" aria-hidden="true" />
+            )}
           </Link>
 
           <div className="flex items-center gap-1.5">

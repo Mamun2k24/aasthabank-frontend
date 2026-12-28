@@ -1,268 +1,86 @@
-/* ---------- ROOT WRAP ---------- */
-.hero-wrap {
-  padding: 14px 20px;
+.hero-wrap { padding: 14px 20px; }
+.hero-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.hero-layout--split { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+.hero-main, .hero-side { min-width: 0; }
+.hero-main { position: relative; border-radius: 14px; overflow: hidden; background: #f7f8fa; }
+.hero-main-image { display: block; width: 100%; height: auto; object-fit: contain; }
+.hero-banner-link { display: block; width: 100%; height: 100%; }
+.hero-side { display: grid; grid-template-rows: minmax(0, 1fr); gap: 6px; }
+.hero-side--two { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.hero-side-banner, .hero-tv { min-width: 0; min-height: 0; border-radius: 14px; overflow: hidden; border: 1px solid #e5e7eb; }
+.hero-side-banner { background: #f7f8fa; }
+.hero-side-banner img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-tv { background: #080b14; min-height: 200px; }
+.hero-tv iframe { display: block; width: 100%; height: 100%; border: 0; }
+.hero-skeleton { height: clamp(200px, 34vw, 460px); border-radius: 14px; background: #f1f5f9; }
+.hero-arrow { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #e5e7eb; border-radius: 50%; background: rgba(255,255,255,.94); font-size: 22px; cursor: pointer; }
+.hero-arrow--prev { left: 12px; }
+.hero-arrow--next { right: 12px; }
+.hero-main .slick-dots { bottom: 10px; }
+.hero-main .slick-dots li { margin: 0 2px; }
+.hero-main .slick-dots li button::before { color: #fff; opacity: .65; text-shadow: 0 1px 3px #111; }
+.hero-main .slick-dots li.slick-active button::before { color: #fff; opacity: 1; }
+
+@media (min-width: 1024px) {
+  .hero-layout--split { height: clamp(420px, 34vw, 460px); }
+  .hero-layout--split .hero-main,
+  .hero-layout--split .hero-main .slick-slider,
+  .hero-layout--split .hero-main .slick-list,
+  .hero-layout--split .hero-main .slick-track,
+  .hero-layout--split .hero-main .slick-slide,
+  .hero-layout--split .hero-main .slick-slide > div,
+  .hero-layout--split .hero-slide,
+  .hero-layout--split .hero-main-image { height: 100%; }
+  .hero-layout--split .hero-main-image { object-fit: contain; }
+  .hero-layout:not(.hero-layout--split) .hero-side { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); grid-template-rows: auto; }
+  .hero-layout:not(.hero-layout--split) .hero-side-banner,
+  .hero-layout:not(.hero-layout--split) .hero-tv { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 1023px) {
+  .hero-layout--split { grid-template-columns: minmax(0, 1fr); }
+  .hero-side { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .hero-side--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-side-banner, .hero-tv { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 639px) {
+  .hero-wrap { padding: 10px 12px; }
+  .hero-layout { gap: 10px; }
+  .hero-side--two { grid-template-columns: minmax(0, 1fr); }
+  .hero-arrow { display: none; }
+  .hero-main, .hero-side-banner, .hero-tv { border-radius: 10px; }
 }
 
-
-/* IMPORTANT: prevent slick/children from overflowing grid */
-.hero-left,
-.hero-middle,
-.hero-right {
-  min-width: 0;
+/* Right Side Banner - Smooth Finish */
+.hero-side-banner {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  padding: 0;
 }
 
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 1024px) {
-  .hero-grid {
-    grid-template-columns: 240px minmax(0, 1fr);
+.hero-side-banner .hero-banner-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-side-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+}
+
+/* Mobile Hero Layout */
+@media (max-width: 767px) {
+  .hero-layout--split {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .hero-right {
+
+  .hero-layout--split > .hero-side {
     display: none;
   }
-}
-
-@media (max-width: 768px) {
-  .hero-wrap {
-    padding: 14px;
-  }
-  
-  .hero-grid {
-  grid-template-columns: 220px minmax(0, 1fr) 340px;
-}
-  .hero-left {
-    order: 2;
-  }
-  .hero-middle {
-    order: 1;
-  }
-  .hero-right {
-    order: 3;
-    display: block;
-  }
-}
-
-/* ---------- LEFT: CATEGORY BOX ---------- */
-.hero-cat-box {
-  background: #fff;
-  border: 1px solid #f0c3a9;
-  border-radius: 12px;
-  padding: 10px;
-  height: 100%;
-}
-
-.hero-cat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hero-cat-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  text-decoration: none;
-  color: #2b2b2b;
-  transition: background 0.15s ease;
-}
-
-.hero-cat-item:hover {
-  background: #f3fbf6;
-}
-
-.hero-cat-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: #f3fbf6;
-  flex: 0 0 28px;
-  overflow: hidden;
-}
-
-.hero-cat-icon img {
-  width: 18px !important;
-  height: 18px !important;
-  object-fit: contain;
-  display: block;
-}
-
-.hero-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #36b37e;
-}
-
-.hero-cat-name {
-  font-size: 13px;
-  line-height: 1.2;
-}
-
-
-.hero-show-more {
-  border: none;
-  background: transparent;
-  color: #199a5b;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* ---------- MIDDLE: SLIDER ---------- */
-/* Keep slider height stable so it doesn't jump or push everything down */
-.hero-full {
-  background: #fff;
-  border-radius: 14px;
-  overflow: hidden;
-  height: 100%;
-  min-height: 390px;
-  position: relative;
-}
-
-/* slick fixes */
-.hero-full .slick-slider,
-.hero-full .slick-list,
-.hero-full .slick-track,
-.hero-full .slick-slide > div {
-  height: 100%;
-}
-
-.hero-slide {
-  height: 100%;
-}
-
-.hero-img {
-  width: 100% !important;
-  height: 390px !important; /* lock height like screenshot */
-  display: block;
-  object-fit: cover;
-}
-
-/* Mobile slider height */
-@media (max-width: 768px) {
-  .hero-full {
-    min-height: 240px;
-  }
-  .hero-img {
-    height: 240px !important;
-  }
-}
-
-/* arrows */
-.hero-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: rgba(255, 255, 255, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  font-size: 22px;
-}
-
-.hero-arrow--prev {
-  left: 12px;
-}
-
-.hero-arrow--next {
-  right: 12px;
-}
-
-/* dots */
-.hero-full .slick-dots {
-  bottom: 14px;
-}
-
-/* ---------- RIGHT: SIDE BANNERS ---------- */
-.hero-side-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: 100%;
-}
-
-/* make each banner fixed height like screenshot */
-.hero-side-card {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 10px;
-  border-radius: 14px;
-  overflow: hidden;
-  min-height: 187px;
-  padding: 18px;
-  text-decoration: none;
-  border: 1px solid #eef2f0;
-}
-
-/* first greenish */
-.hero-side-card:nth-child(1) {
-  background: #e6f0c9;
-}
-
-/* second beige */
-.hero-side-card:nth-child(2) {
-  background: #efe9dc;
-}
-
-.hero-side-text {
-  width: 60%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.hero-side-title {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.15;
-  color: #1f2d3d;
-  font-weight: 800;
-}
-
-.hero-side-subtitle {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.2;
-  color: #1f2d3d;
-  font-weight: 800;
-}
-
-.hero-side-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: #2bb673;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.hero-side-imgWrap {
-  width: 40%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-}
-
-.hero-side-imgWrap img {
-  width: 100% !important;
-  max-width: 180px;
-  height: auto !important;
-  object-fit: contain;
-  display: block;
 }
