@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { toast } from "react-toastify";
+import { Megaphone } from "lucide-react";
 import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 
 const LOGOS = [
@@ -10,6 +11,8 @@ const LOGOS = [
 ];
 
 const textForm = (data = {}) => ({
+  announcementEnabled: data.announcementEnabled === true,
+  announcementText: data.announcementText || "",
   phone: data.phone || "",
   email: data.email || "",
   address: data.address || "",
@@ -129,6 +132,10 @@ export default function GeneralSetting() {
   const onSubmit = (e) => {
     e.preventDefault();
     if (busy) return;
+    if (form.announcementEnabled && !form.announcementText.trim()) {
+      toast.error("Enter an announcement before enabling the bar.");
+      return;
+    }
     updateGeneralSettings.mutate(form, {
       onSuccess: (res) => {
         dirty.current = false;
@@ -292,6 +299,68 @@ export default function GeneralSetting() {
             </div>
           </div>
         </div>
+
+        {/* Section: Website Announcement */}
+        <section className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-50">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+                <Megaphone className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800">Website Announcement</h3>
+                <p className="text-xs text-slate-500">Manage the scrolling message above the website header.</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`text-xs font-semibold ${form.announcementEnabled ? "text-emerald-700" : "text-slate-500"}`}>
+                {form.announcementEnabled ? "On" : "Off"}
+              </span>
+              <button type="button" role="switch"
+                aria-label="Enable website announcement"
+                aria-checked={form.announcementEnabled}
+                disabled={busy}
+                onClick={() => {
+                  dirty.current = true;
+                  setForm((previous) => ({ ...previous, announcementEnabled: !previous.announcementEnabled }));
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:opacity-50 ${form.announcementEnabled ? "bg-emerald-500" : "bg-slate-300"}`}>
+                <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${form.announcementEnabled ? "translate-x-5" : "translate-x-0.5"}`} />
+              </button>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between gap-2">
+              <label htmlFor="announcement-text" className="text-sm font-semibold text-slate-700">Announcement text</label>
+              <span className="text-xs text-slate-400">{form.announcementText.length}/300</span>
+            </div>
+            <textarea
+              id="announcement-text"
+              name="announcementText"
+              value={form.announcementText}
+              onChange={onChange}
+              maxLength={300}
+              rows={3}
+              disabled={busy}
+              placeholder="Write an offer, delivery update or notice in Bangla or English..."
+              className="w-full resize-y px-4 py-3 border border-slate-200 rounded-xl outline-none text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+            />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-slate-600">Preview</p>
+            {form.announcementEnabled && form.announcementText.trim() ? (
+              <div className="rounded-lg bg-[#101e3a] text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2">
+                <Megaphone className="w-4 h-4 shrink-0 text-orange-300" />
+                <span className="break-words min-w-0">{form.announcementText}</span>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">
+                {form.announcementEnabled ? "Enter a message to preview." : "The announcement bar is hidden."}
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-slate-500">Click Save Changes to publish. Turning the bar off keeps the message for later.</p>
+        </section>
 
         {/* Section: Address */}
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">

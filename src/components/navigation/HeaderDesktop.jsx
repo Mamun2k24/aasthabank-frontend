@@ -19,6 +19,7 @@ import {
   fetchPublicHeaderSettings,
 } from "../../hooks/settingsApi.jsx";
 import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
+import AnnouncementBar from "../AnnouncementBar/AnnouncementBar";
 
 const HeaderDesktop = ({
   searchTerm,
@@ -113,6 +114,7 @@ const HeaderDesktop = ({
   return (
     <>
       <header className="hidden md:block font-sans bg-[#ffffff] border-b border-slate-100">
+        <AnnouncementBar enabled={generalSettings?.announcementEnabled} text={generalSettings?.announcementText} />
         
         {/* ================== FIRST ROW (Logo, Search, Support, Cart) ================== */}
         <div className="mx-auto w-full max-w-[1400px] px-6 h-[72px] flex items-center justify-between gap-8">
