@@ -114,7 +114,11 @@ const HeaderDesktop = ({
   return (
     <>
       <header className="hidden md:block font-sans bg-[#ffffff] border-b border-slate-100">
-        <AnnouncementBar enabled={generalSettings?.announcementEnabled} text={generalSettings?.announcementText} />
+        <AnnouncementBar
+          enabled={generalSettings?.announcementEnabled}
+          text={generalSettings?.announcementText}
+          speed={generalSettings?.announcementSpeed}
+        />
         
         {/* ================== FIRST ROW (Logo, Search, Support, Cart) ================== */}
         <div className="mx-auto w-full max-w-[1400px] px-6 h-[72px] flex items-center justify-between gap-8">

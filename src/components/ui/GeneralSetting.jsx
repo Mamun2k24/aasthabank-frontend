@@ -1,6 +1,14 @@
 import React, { useEffect, useState, useRef } from "react";
 import { toast } from "react-toastify";
 import { Megaphone } from "lucide-react";
+import AnnouncementBar from "../AnnouncementBar/AnnouncementBar";
+import {
+  ANNOUNCEMENT_SPEED_MIN,
+  ANNOUNCEMENT_SPEED_MAX,
+  ANNOUNCEMENT_SPEED_PRESETS,
+  normalizeAnnouncementSpeed,
+  announcementDuration,
+} from "../AnnouncementBar/announcementSpeed";
 import useGeneralSettings, { useLogoSource } from "../../hooks/useGeneralSettings";
 
 const LOGOS = [
@@ -13,6 +21,7 @@ const LOGOS = [
 const textForm = (data = {}) => ({
   announcementEnabled: data.announcementEnabled === true,
   announcementText: data.announcementText || "",
+  announcementSpeed: normalizeAnnouncementSpeed(data.announcementSpeed),
   phone: data.phone || "",
   email: data.email || "",
   address: data.address || "",
@@ -100,6 +109,11 @@ export default function GeneralSetting() {
     dirty.current = true;
     const { name, value } = e.target;
     setForm((p) => ({ ...p, [name]: value }));
+  };
+
+  const setAnnouncementSpeed = (value) => {
+    dirty.current = true;
+    setForm((previous) => ({ ...previous, announcementSpeed: normalizeAnnouncementSpeed(value) }));
   };
 
   const onLogoUpload = (type, file) => {
@@ -346,12 +360,45 @@ export default function GeneralSetting() {
               className="w-full resize-y px-4 py-3 border border-slate-200 rounded-xl outline-none text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
             />
           </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="announcement-speed" className="text-sm font-semibold text-slate-700">Scroll speed</label>
+              <span className="rounded-md bg-white border border-slate-200 px-2 py-1 text-xs font-bold text-indigo-700">
+                {form.announcementSpeed} px/sec
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {ANNOUNCEMENT_SPEED_PRESETS.map(({ label, value }) => (
+                <button key={value} type="button"
+                  aria-pressed={form.announcementSpeed === value}
+                  disabled={busy}
+                  onClick={() => setAnnouncementSpeed(value)}
+                  className={`rounded-lg border px-2 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${form.announcementSpeed === value ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "bg-white border-slate-200 text-slate-600 hover:border-indigo-300"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <input id="announcement-speed" type="range"
+              min={ANNOUNCEMENT_SPEED_MIN} max={ANNOUNCEMENT_SPEED_MAX} step={1}
+              value={form.announcementSpeed}
+              disabled={busy}
+              onChange={(event) => setAnnouncementSpeed(Number(event.target.value))}
+              className="w-full accent-indigo-600"
+              aria-valuetext={`${form.announcementSpeed} pixels per second`}
+            />
+            <div className="flex justify-between text-xs text-slate-500">
+              <span>Slower · 20</span><span>Faster · 100</span>
+            </div>
+            <p className="text-xs text-slate-500">
+              At this speed, text travels 1,000 px in about {announcementDuration(1000, form.announcementSpeed).toFixed(1)} seconds.
+              Full repeating-loop time depends on the message and screen width.
+            </p>
+          </div>
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-slate-600">Preview</p>
+            <p className="text-xs font-semibold text-slate-600">Live scrolling preview</p>
             {form.announcementEnabled && form.announcementText.trim() ? (
-              <div className="rounded-lg bg-[#101e3a] text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2">
-                <Megaphone className="w-4 h-4 shrink-0 text-orange-300" />
-                <span className="break-words min-w-0">{form.announcementText}</span>
+              <div className="rounded-lg overflow-hidden min-w-0">
+                <AnnouncementBar enabled={true} text={form.announcementText} speed={form.announcementSpeed} />
               </div>
             ) : (
               <div className="rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">
@@ -359,7 +406,7 @@ export default function GeneralSetting() {
               </div>
             )}
           </div>
-          <p className="text-xs text-slate-500">Click Save Changes to publish. Turning the bar off keeps the message for later.</p>
+          <p className="text-xs text-slate-500">Click Save Changes to publish the message and speed. Turning the bar off retains both settings.</p>
         </section>
 
         {/* Section: Address */}

@@ -91,7 +91,11 @@ function HeaderMobile({
   return (
     // ফিক্স ১: প্যারেন্ট থেকে min-h-screen এবং ব্যাকগ্রাউন্ড কালার বাদ দেওয়া হয়েছে যেন পেজের কন্টেন্ট নষ্ট না হয়
     <div className="md:hidden block relative w-full bg-white">
-        <AnnouncementBar enabled={generalSettings?.announcementEnabled} text={generalSettings?.announcementText} />
+        <AnnouncementBar
+          enabled={generalSettings?.announcementEnabled}
+          text={generalSettings?.announcementText}
+          speed={generalSettings?.announcementSpeed}
+        />
       {/* Header Top Bar & Search */}
       <div className="relative bg-white shadow-sm border-b border-gray-100 z-50">
         <div className="flex justify-between items-center gap-2 w-full px-3.5 py-2">

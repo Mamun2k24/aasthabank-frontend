@@ -2,15 +2,16 @@ import React, { useEffect, useRef, useState } from "react";
 import { Megaphone, Pause, Play } from "lucide-react";
 import "./AnnouncementBar.css";
 
-const SPEED = 48; // Pixels per second, independent of message length.
+import { announcementDuration, normalizeAnnouncementSpeed } from "./announcementSpeed";
 
-export default function AnnouncementBar({ enabled = false, text = "" }) {
+export default function AnnouncementBar({ enabled = false, text = "", speed = 48 }) {
+  const scrollSpeed = normalizeAnnouncementSpeed(speed);
   const message = typeof text === "string" ? text.trim().replace(/\s+/g, " ") : "";
   const visible = enabled === true && Boolean(message);
   const viewportRef = useRef(null);
   const measureRef = useRef(null);
   const [paused, setPaused] = useState(false);
-  const [track, setTrack] = useState({ count: 2, seconds: 25 });
+  const [track, setTrack] = useState({ count: 2, distance: 1200 });
 
   useEffect(() => {
     if (!visible) return;
@@ -24,11 +25,11 @@ export default function AnnouncementBar({ enabled = false, text = "" }) {
       if (!viewWidth || !textWidth) return;
       const step = textWidth + 44;
       const count = Math.max(2, Math.ceil(viewWidth / step) + 1);
-      const seconds = Math.max(4, (count * step) / SPEED);
+      const distance = count * step;
       setTrack((previous) =>
-        previous.count === count && Math.abs(previous.seconds - seconds) < 0.05
+        previous.count === count && Math.abs(previous.distance - distance) < 0.05
           ? previous
-          : { count, seconds }
+          : { count, distance }
       );
     };
 
@@ -64,7 +65,7 @@ export default function AnnouncementBar({ enabled = false, text = "" }) {
           <div
             key={message}
             className="site-announcement__track"
-            style={{ "--announcement-duration": `${track.seconds}s` }}
+            style={{ "--announcement-duration": `${announcementDuration(track.distance, scrollSpeed)}s` }}
             aria-hidden="true"
           >
             {[0, 1].map((group) => (
