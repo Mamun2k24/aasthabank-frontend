@@ -1,5 +1,5 @@
 // src/components/OrderSummaryPanel.jsx
-import React from "react";
+import React, { useState } from "react";
 import { 
   Ticket, 
   BadgePercent, 
@@ -15,6 +15,52 @@ import {
   Lock,
   ArrowRight
 } from "lucide-react";
+
+const API_BASE = (
+  import.meta.env.VITE_APP_SERVER_URL || "http://localhost:5000"
+).trim().replace(/\/+$/, "");
+
+// Existing ImgBB URLs are left intact; disk-storage paths use the backend.
+function resolveProductImage(value) {
+  const candidates = Array.isArray(value) ? value : [value];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string") continue;
+    const image = candidate.trim();
+    if (!image) continue;
+    if (/^https?:\/\//i.test(image)) return image;
+    if (/^\/\//.test(image)) return `https:${image}`;
+    if (/^\/?uploads\//i.test(image)) {
+      return `${API_BASE}/${image.replace(/^\/+/, "")}`;
+    }
+  }
+  return "";
+}
+
+function ProductThumbnail({ productImage, productName }) {
+  const imageUrl = resolveProductImage(productImage);
+  const [failedUrl, setFailedUrl] = useState("");
+
+  if (!imageUrl || failedUrl === imageUrl) {
+    return (
+      <div
+        className="w-20 h-20 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-300"
+        role="img"
+        aria-label={`${productName || "Product"} image unavailable`}
+      >
+        <ShoppingBag className="w-7 h-7" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={imageUrl}
+      alt={productName || "Product"}
+      className="w-20 h-20 object-cover rounded-xl border border-slate-200 bg-white"
+      onError={() => setFailedUrl(imageUrl)}
+    />
+  );
+}
 
 const OrderSummaryPanel = ({
   items,
@@ -48,10 +94,9 @@ const OrderSummaryPanel = ({
             return (
               <div key={item._id || index} className="flex gap-4 bg-slate-50/60 p-4 rounded-2xl border border-slate-100 relative group">
                 <div className="relative shrink-0">
-                  <img 
-                    src={item.productImage || "https://via.placeholder.com/100"} 
-                    alt={item.productName}
-                    className="w-20 h-20 object-cover rounded-xl border border-slate-200 bg-white"
+                  <ProductThumbnail
+                    productImage={item.productImage}
+                    productName={item.productName}
                   />
                   <span className="absolute top-2 left-2 bg-indigo-600 text-white font-extrabold text-[9px] px-1.5 py-0.5 rounded-md shadow-sm tracking-wide">
                     Best Seller
